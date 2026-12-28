@@ -29,8 +29,14 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Runs in a container on our own server (`trojan-app-1`) behind the shared Caddy; no Vercel. Live at https://www.sanathswaroop.com (`sanathswaroop.com` redirects there).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+deploy/deploy.sh            # sends the committed code to the server, builds it there and restarts the site
+```
+
+- Settings (`OLLAMA_KEY`, `AI_API_KEY`, `RESEND_API_KEY`, `CONTACT_EMAIL`) are in `/opt/trojan/apps/portfolio/.env` on the server (mode 600), never in git.
+- `deploy/site.caddy` is installed as `/opt/trojan/platform/sites/portfolio.caddy`. After changing it, copy it over, then run `docker exec platform-caddy-1 caddy validate --config /etc/caddy/Caddyfile` and `caddy reload`.
+- Roll back: `docker tag portfolio-web:previous portfolio-web`, then `docker compose up -d --no-build` in `src/deploy` (with `APP_ENV_FILE` set), or deploy an older commit: `deploy/deploy.sh <commit>`.

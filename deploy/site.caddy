@@ -1,0 +1,23 @@
+# Portfolio. Installed as /opt/trojan/platform/sites/portfolio.caddy (source: portfolio repo, deploy/site.caddy).
+sanathswaroop.com {
+	redir https://www.sanathswaroop.com{uri} 308
+}
+
+www.sanathswaroop.com, portfolio.65-20-72-205.sslip.io {
+	# The chat answer streams: never compressed or buffered.
+	handle /api/chat {
+		reverse_proxy portfolio-web-1:3000 {
+			flush_interval -1
+		}
+	}
+	handle {
+		encode zstd gzip
+		header >Cache-Control "^s-maxage=31536000.*$" "public, max-age=0, must-revalidate"
+		reverse_proxy portfolio-web-1:3000 {
+			lb_try_duration 20s
+			lb_try_interval 250ms
+		}
+	}
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options "nosniff"
+}
