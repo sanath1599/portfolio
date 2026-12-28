@@ -1,0 +1,16 @@
+name: portfolio
+services:
+  web:
+    image: portfolio-web
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    env_file: ["${APP_ENV_FILE:?set APP_ENV_FILE}"]
+    networks: [trojan]          # reached only through the shared Caddy
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 768m
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+networks:
+  trojan: {external: true}

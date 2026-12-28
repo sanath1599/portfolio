@@ -43,7 +43,7 @@ function isoDate(rawDate: string): { iso: string; label: string } {
 export async function fetchBlog(): Promise<BlogPost[]> {
   try {
     const res = await fetch(FEED, {
-      // Cache successful responses on Vercel's data cache for 1h; failures are
+      // Cache successful responses for 1h; failures are
       // re-tried on the next request.
       next: { revalidate: 3600 },
       headers: {
